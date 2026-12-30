@@ -2,6 +2,19 @@
 
 A browser-based voice and text assistant that collects lost and found reports, saves them in SQLite, and suggests possible matches.
 
+## Streamlit version
+
+Run locally with
+
+```sh
+pip install -r requirements.txt
+streamlit run streamlit_app.py
+```
+
+For Streamlit Community Cloud, select this repository, branch `main`, and entry point `streamlit_app.py`. The custom voice component uses browser speech recognition and synthesis where available. Microphone support depends on browser and iframe permissions. Text chat remains available.
+
+SQLite on Community Cloud is temporary and may reset when the app restarts or is redeployed. Use a hosted database for durable campus-wide records. Avoid entering personal contact information in the demo.
+
 ## Run locally
 
 Install Python 3.10 or newer. From this folder run
