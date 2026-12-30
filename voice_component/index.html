@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><style>
+body{font:14px system-ui,sans-serif;margin:4px;color:inherit}button,select,input{font:inherit;border-radius:8px;padding:8px;border:1px solid #a9b9ae}button{cursor:pointer;background:#245447;color:white;border:0} .row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}#transcript{margin-top:8px;width:100%;box-sizing:border-box}#status{font-size:12px;margin-top:5px} [hidden]{display:none!important}
+</style></head>
+<body>
+<div class="row"><button id="mic">Start speaking</button><select id="lang" aria-label="Speech language"><option value="en-IN">English / Hinglish</option><option value="hi-IN">हिन्दी</option></select></div>
+<div id="status" role="status">Voice input depends on browser support.</div>
+<input id="transcript" aria-label="Voice transcript" hidden>
+<button id="use" hidden>Use this reply</button>
+<script>
+const el=id=>document.getElementById(id);
+function send(type,extra={}){window.parent.postMessage({isStreamlitMessage:true,type,...extra},"*")}
+function resize(){send("streamlit:setFrameHeight",{height:document.body.scrollHeight+12})}
+let rec,active=false,lastSpeech=-1;
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+if(!SR){el("mic").disabled=true;el("status").textContent="Speech recognition unavailable. Use the text chat below."}
+else{
+  rec=new SR();rec.interimResults=false;
+  rec.onstart=()=>{active=true;el("mic").textContent="Stop listening";el("status").textContent="Listening…"};
+  rec.onresult=e=>{el("transcript").value=e.results[0][0].transcript;el("transcript").hidden=false;el("use").hidden=false;el("status").textContent="Review your transcript before sending.";resize()};
+  rec.onerror=e=>{el("status").textContent="Voice unavailable: "+e.error+". You can type instead.";resize()};
+  rec.onend=()=>{active=false;el("mic").textContent="Start speaking";resize()};
+  el("mic").onclick=()=>{if(active){rec.stop();return}rec.lang=el("lang").value;try{rec.start()}catch(e){el("status").textContent="Could not start voice input."}};
+}
+el("use").onclick=()=>{const value=el("transcript").value.trim();if(!value)return;el("transcript").hidden=true;el("use").hidden=true;el("status").textContent="Reply sent.";resize();send("streamlit:setComponentValue",{value:{text:value,id:Date.now()},dataType:"json"})};
+window.addEventListener("message",e=>{
+  if(e.data.type!=="streamlit:render")return;
+  const a=e.data.args||{};
+  if(a.speak && a.speech_id!==lastSpeech && "speechSynthesis" in window){
+    lastSpeech=a.speech_id;const u=new SpeechSynthesisUtterance(a.speak);u.lang=a.language==="hi"?"hi-IN":"en-IN";speechSynthesis.cancel();speechSynthesis.speak(u);
+  }
+  resize();
+});
+send("streamlit:componentReady",{apiVersion:1});resize();
+</script>
+</body></html>
