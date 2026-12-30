@@ -56,6 +56,18 @@ def find_matches(db, report_id):
     return [row for _, row in ranked]
 
 
+def save_report(data):
+    fields = ("kind", "item", "description", "location", "date")
+    if not isinstance(data, dict) or any(not isinstance(data.get(k), str) or not data[k].strip() or len(data[k]) > 500 for k in fields):
+        raise ValueError("Complete all fields (maximum 500 characters each).")
+    values = [data[k].strip() for k in fields]
+    if values[0] not in ("lost", "found"):
+        raise ValueError("Choose lost or found.")
+    with connect() as db:
+        cursor = db.execute("INSERT INTO reports (kind,item,description,location,date) VALUES (?,?,?,?,?)", values)
+        return dict(db.execute("SELECT * FROM reports WHERE id=?", (cursor.lastrowid,)).fetchone())
+
+
 class Handler(BaseHTTPRequestHandler):
     def respond(self, status, data, content_type):
         self.send_response(status)
@@ -94,17 +106,11 @@ class Handler(BaseHTTPRequestHandler):
         except (ValueError, UnicodeDecodeError):
             self.json(400, {"error": "Invalid report."})
             return
-        fields = ("kind", "item", "description", "location", "date")
-        if not isinstance(data, dict) or any(not isinstance(data.get(k), str) or not data[k].strip() or len(data[k]) > 500 for k in fields):
-            self.json(400, {"error": "Complete all fields (maximum 500 characters each)."})
+        try:
+            row = save_report(data)
+        except ValueError as error:
+            self.json(400, {"error": str(error)})
             return
-        values = [data[k].strip() for k in fields]
-        if values[0] not in ("lost", "found"):
-            self.json(400, {"error": "Choose lost or found."})
-            return
-        with connect() as db:
-            cursor = db.execute("INSERT INTO reports (kind,item,description,location,date) VALUES (?,?,?,?,?)", values)
-            row = dict(db.execute("SELECT * FROM reports WHERE id=?", (cursor.lastrowid,)).fetchone())
         self.json(201, row)
 
 
