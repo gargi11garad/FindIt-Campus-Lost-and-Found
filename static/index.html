@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>FindIt — Campus Lost &amp; Found</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <aside class="sidebar">
+    <div class="brand"><span class="brand-icon"><svg viewBox="0 0 32 32" fill="none"><path d="M16 28s9-9 9-16a9 9 0 0 0-18 0c0 7 9 16 9 16Z" stroke="currentColor" stroke-width="2.7"/><circle cx="16" cy="12" r="3.5" stroke="currentColor" stroke-width="2.7"/></svg></span>FindIt<span class="brand-dot">.</span></div>
+    <div class="nav-caption">WORKSPACE</div>
+    <nav aria-label="Main navigation">
+      <button class="nav active" data-page="assistant"><span>◈</span> Voice assistant</button>
+      <button class="nav" data-page="reports"><span>▤</span> Reports</button>
+      <button class="nav" data-page="matches"><span>⌕</span> Find matches</button>
+    </nav>
+    <div class="sidebar-bottom"><div class="campus-icon">⌂</div><div><strong>Campus workspace</strong><small>Lost &amp; Found</small></div></div>
+  </aside>
+  <main>
+    <header class="topbar"><div>Campus workspace <span class="slash">/</span> <strong id="crumb">Voice assistant</strong></div><span class="status"><i></i> Workspace active</span></header>
+    <div class="content">
+      <section class="hero">
+        <div class="hero-copy"><div class="eyebrow">CAMPUS LOST &amp; FOUND</div><h1>FindIt Assistant</h1><p>Lost something or found an item? Tell us about it and we’ll help create a report.</p></div>
+        <svg class="hero-art" viewBox="0 0 280 155" fill="none" aria-hidden="true">
+          <circle cx="146" cy="80" r="66" stroke="#81afa4" stroke-opacity=".35"/><circle cx="146" cy="80" r="49" stroke="#81afa4" stroke-opacity=".25"/>
+          <path d="M14 117c37-27 54 17 91-6s53-8 77 8 51 11 82-8" stroke="#9dc4b7" stroke-opacity=".45" stroke-dasharray="4 5"/>
+          <g transform="translate(83 30) rotate(-12 38 48)" stroke="#f6d49b" stroke-width="2.5" stroke-linejoin="round">
+            <path d="M18 28c0-13 9-21 21-21s22 8 22 21l4 47c1 9-5 14-14 14H25c-9 0-15-5-14-14z" fill="#315c50"/>
+            <path d="M28 12V8c0-7 20-7 20 0v5M17 35c13 5 31 5 45 0M23 55h31v20H23z"/><path d="M30 61h17"/>
+          </g>
+          <g transform="translate(181 56) rotate(18)" stroke="#f6d49b" stroke-width="2.5"><circle cx="11" cy="11" r="9"/><path d="M20 11h28v7h-7v-7m-9 0v7h-6"/></g>
+          <path d="M225 25v12m-6-6h12M59 50v9m-4-4h9" stroke="#f6d49b" stroke-width="2" stroke-linecap="round"/>
+        </svg>
+      </section>
+      <section id="assistant-page" class="page">
+        <div class="section-heading"><div><div class="kicker">INTERACTION</div><h2>Voice conversation</h2></div><button id="reset" class="subtle">↻ New conversation</button></div>
+        <div class="layout">
+          <section class="chat card">
+            <div class="card-header"><div class="avatar">✦</div><div><strong>FindIt AI</strong><small>Campus assistant</small></div><span class="online"><i></i> Online</span></div>
+            <div id="messages" class="messages" role="log" aria-live="polite"></div>
+            <div class="composer">
+              <div class="input-row"><input id="message" aria-label="Your message" placeholder="Type your reply…" autocomplete="off"><button id="send" class="send" aria-label="Send message">➜</button></div>
+              <div class="voice-row"><button id="mic" class="mic">◉ &nbsp; Start speaking</button><select id="language" aria-label="Speech language"><option value="en-IN">English / Hinglish</option><option value="hi-IN">हिन्दी</option></select><label class="speak"><input type="checkbox" id="voice-out"> Read replies</label></div>
+              <div id="voice-status" class="hint" aria-live="polite">Voice works best in Chrome or Edge. You can always type.</div>
+            </div>
+          </section>
+          <aside class="side-stack">
+            <section class="card overview"><div class="kicker">WORKSPACE</div><h3>Report overview</h3><div class="stats"><div><span class="stat-dot lost"></span> Lost <strong id="lost-count">0</strong></div><div><span class="stat-dot found"></span> Found <strong id="found-count">0</strong></div></div></section>
+            <section class="card tips"><div class="kicker">QUICK GUIDE</div><h3>How it works</h3><ol><li>Tell the assistant if you lost or found something.</li><li>Share the item, location and date.</li><li>Save your report and check for matches.</li></ol></section>
+          </aside>
+        </div>
+      </section>
+      <section id="reports-page" class="page" hidden>
+        <div class="section-heading"><div><div class="kicker">WORKSPACE</div><h2>Reports</h2></div><button class="subtle" id="refresh">↻ Refresh</button></div>
+        <div class="card list-card"><div class="filters"><input id="search" placeholder="Search item or location…" aria-label="Search reports"><select id="kind-filter" aria-label="Report type"><option value="all">All reports</option><option value="lost">Lost</option><option value="found">Found</option></select></div><div id="report-list"></div></div>
+      </section>
+      <section id="matches-page" class="page" hidden>
+        <div class="section-heading"><div><div class="kicker">WORKSPACE</div><h2>Find matches</h2></div></div>
+        <div class="card list-card"><p>Select a report to find possible matches among reports of the opposite type.</p><div class="filters"><select id="match-select" aria-label="Select report"></select><button id="match-button" class="send">Search matches</button></div><div id="match-list"></div></div>
+      </section>
+    </div>
+  </main>
+  <script src="/static/app.js"></script>
+</body>
+</html>
